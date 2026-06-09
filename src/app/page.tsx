@@ -31,6 +31,15 @@ export default function HomePage() {
   const [seeded, setSeeded] = useState(false)
   const prevCategoryId = useRef<string | null>(null)
 
+  const currentKey = `${viewMode}-${storeView}-${selectedCategoryId}`
+  const [prevKey, setPrevKey] = useState(currentKey)
+  const [isTransitioning, setIsTransitioning] = useState(false)
+
+  if (currentKey !== prevKey) {
+    setPrevKey(currentKey)
+    setIsTransitioning(true)
+  }
+
   // Handle browser back/forward buttons
   useEffect(() => {
     const handlePopState = (event: PopStateEvent) => {
@@ -125,11 +134,20 @@ export default function HomePage() {
       .finally(() => setIsFetchingProducts(false))
   }, [selectedCategoryId])
 
-  // Loading state
+  // Initial loading state
   useEffect(() => {
     const timer = setTimeout(() => setIsLoading(false), 1500)
     return () => clearTimeout(timer)
   }, [])
+
+  // Transition loading state
+  useEffect(() => {
+    if (isTransitioning) {
+      window.scrollTo({ top: 0, behavior: 'instant' })
+      const timer = setTimeout(() => setIsTransitioning(false), 400)
+      return () => clearTimeout(timer)
+    }
+  }, [isTransitioning])
 
 
   const renderContent = () => {
@@ -185,7 +203,7 @@ export default function HomePage() {
     }
 
     return (
-      <AnimatePresence mode="wait" onExitComplete={() => window.scrollTo({ top: 0, behavior: 'instant' })}>
+      <AnimatePresence mode="wait">
         <motion.div
           key={key}
           initial={{ opacity: 0, x: 20 }}
@@ -204,7 +222,7 @@ export default function HomePage() {
       <Toaster position="top-right" richColors toastOptions={{ style: { pointerEvents: 'auto' } }} />
       <StoreHeader categories={categories} />
       <main className="flex-1">
-        {isLoading ? (
+        {isLoading || isTransitioning ? (
           <div className="min-h-[60vh] flex items-center justify-center">
             <div className="flex flex-col items-center gap-3">
               <div className="w-10 h-10 border-4 border-amber-600 border-t-transparent rounded-full animate-spin" />

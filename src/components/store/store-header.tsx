@@ -67,6 +67,27 @@ export function StoreHeader({ categories }: StoreHeaderProps) {
   const mobileSearchInputRef = useRef<HTMLInputElement>(null)
   const itemCount = getItemCount()
 
+  const [touchStart, setTouchStart] = useState<number | null>(null)
+  const [touchEnd, setTouchEnd] = useState<number | null>(null)
+
+  const minSwipeDistance = 50
+
+  const onTouchStart = (e: React.TouchEvent) => {
+    setTouchEnd(null)
+    setTouchStart(e.targetTouches[0].clientX)
+  }
+
+  const onTouchMove = (e: React.TouchEvent) => setTouchEnd(e.targetTouches[0].clientX)
+
+  const onTouchEndHandler = () => {
+    if (!touchStart || !touchEnd) return
+    const distance = touchStart - touchEnd
+    const isSwipe = Math.abs(distance) > minSwipeDistance
+    if (isSwipe) {
+      setMobileMenuOpen(false)
+    }
+  }
+
   // Focus search input when mobile search opens
   useEffect(() => {
     if (mobileSearchOpen && mobileSearchInputRef.current) {
@@ -124,6 +145,12 @@ export function StoreHeader({ categories }: StoreHeaderProps) {
               </Button>
             </SheetTrigger>
             <SheetContent side="left" className="w-[280px] sm:w-[320px] p-0">
+              <div 
+                className="h-full flex flex-col"
+                onTouchStart={onTouchStart}
+                onTouchMove={onTouchMove}
+                onTouchEnd={onTouchEndHandler}
+              >
               {/* Side Menu Header */}
               <div className="bg-amber-700 px-5 pt-6 pb-5">
                 <SheetTitle className="text-white">
@@ -270,6 +297,7 @@ export function StoreHeader({ categories }: StoreHeaderProps) {
                   ))}
                 </div>
               </nav>
+              </div>
             </SheetContent>
           </Sheet>
 

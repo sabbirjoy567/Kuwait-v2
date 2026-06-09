@@ -131,6 +131,11 @@ export default function HomePage() {
     return () => clearTimeout(timer)
   }, [])
 
+  // Scroll to top on view change
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [viewMode, storeView, selectedCategoryId])
+
   const renderContent = () => {
     // Dashboard views
     if (viewMode === 'user-dashboard') {

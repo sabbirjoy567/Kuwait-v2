@@ -25,7 +25,7 @@ export function CartSidebar() {
 
   return (
     <Sheet open={isOpen} onOpenChange={(open) => !open && closeCart()}>
-      <SheetContent className="w-full sm:max-w-md flex flex-col p-0">
+      <SheetContent className="w-[85vw] sm:max-w-md flex flex-col p-0">
         <SheetTitle className="px-5 pt-5 pb-3 flex items-center gap-2 border-b">
           <ShoppingBag className="h-5 w-5 text-amber-600" />
           Your Cart ({getItemCount()})

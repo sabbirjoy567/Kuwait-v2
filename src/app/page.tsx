@@ -131,10 +131,6 @@ export default function HomePage() {
     return () => clearTimeout(timer)
   }, [])
 
-  // Scroll to top on view change
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' })
-  }, [viewMode, storeView, selectedCategoryId])
 
   const renderContent = () => {
     // Dashboard views
@@ -189,7 +185,7 @@ export default function HomePage() {
     }
 
     return (
-      <AnimatePresence mode="wait">
+      <AnimatePresence mode="wait" onExitComplete={() => window.scrollTo({ top: 0, behavior: 'instant' })}>
         <motion.div
           key={key}
           initial={{ opacity: 0, x: 20 }}
